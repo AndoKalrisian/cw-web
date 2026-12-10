@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const [url, prefix, width = '1440', ...ys] = process.argv.slice(2);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const p = await b.newPage(); await p.setViewport({ width: +width, height: 900 });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+await p.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
+await new Promise(r => setTimeout(r, 800));
+const info = await p.evaluate(() => ({ h: document.body.scrollHeight, secs: [...document.querySelectorAll('section')].map(s => [s.id || s.className, Math.round(s.getBoundingClientRect().top + scrollY), Math.round(s.getBoundingClientRect().height)]) }));
+console.log(JSON.stringify(info));
+for (const y of ys) await p.screenshot({ path: `temporary screenshots/${prefix}-${y}.png`, clip: { x: 0, y: +y, width: +width, height: 900 }, captureBeyondViewport: true });
+if (errs.length) console.log('ERRORS', errs.join(' | '));
+await b.close();

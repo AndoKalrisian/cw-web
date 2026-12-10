@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
+const [url, out] = process.argv.slice(2);
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const p = await b.newPage(); await p.setViewport({ width: 1440, height: 900 });
+p.on('framenavigated', f => { if (f === p.mainFrame()) console.error('NAV ->', f.url()); });
+await p.goto(url, { waitUntil: 'load', timeout: 60000 });
+await new Promise(r => setTimeout(r, 6000));
+const safe = async (fn, tries = 4) => { for (let i = 0; i < tries; i++) { try { return await p.evaluate(fn); } catch (e) { await new Promise(r => setTimeout(r, 2500)); } } return null; };
+await safe(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 200)); } window.scrollTo(0, 0); });
+await new Promise(r => setTimeout(r, 1500));
+const info = await safe(() => {
+  const cs = (e) => { const s = getComputedStyle(e); return { tag: e.tagName, cls: e.className?.toString().slice(0, 60), font: s.fontFamily.slice(0, 60), size: s.fontSize, weight: s.fontWeight, color: s.color, bg: s.backgroundColor, ls: s.letterSpacing, tt: s.textTransform }; };
+  const secs = [...document.querySelectorAll('section, header, footer, nav')].map(e => ({ ...cs(e), id: e.id, h: Math.round(e.getBoundingClientRect().height), top: Math.round(e.getBoundingClientRect().top + scrollY), bgimg: getComputedStyle(e).backgroundImage.slice(0, 120) }));
+  const heads = [...document.querySelectorAll('h1,h2,h3,h4,.btn,button,a.button')].slice(0, 40).map(cs);
+  return { title: document.title, url: location.href, height: document.body.scrollHeight, secs, heads, text: document.body.innerText, links: [...document.querySelectorAll('a')].map(a => [a.innerText.trim().slice(0, 40), a.getAttribute('href')]).slice(0, 60) };
+});
+fs.writeFileSync(`temporary screenshots/${out}.json`, JSON.stringify(info, null, 1));
+await p.screenshot({ path: `temporary screenshots/${out}.png`, fullPage: true });
+console.log('ok', info?.height);
+await b.close();
