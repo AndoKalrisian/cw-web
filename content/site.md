@@ -14,6 +14,9 @@ owner_name: Anders
 # The phone number is NOT shown on the website. Visitors use "Request a callback" instead.
 phone: (604) 555-0123
 email: anders@coastalwatchtower.ca
+# Custom domain for GitHub Pages. The build writes docs/CNAME from this.
+# Leave empty ("") to publish at the default github.io address instead.
+custom_domain: coastalwatchtower.ca
 instagram_url: ""
 facebook_url: ""
 

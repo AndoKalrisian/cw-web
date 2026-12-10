@@ -571,5 +571,6 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(root, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+if (site.custom_domain) fs.writeFileSync(path.join(OUT, 'CNAME'), `${site.custom_domain}\n`);
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 console.log('Built one-page site into docs/index.html');
