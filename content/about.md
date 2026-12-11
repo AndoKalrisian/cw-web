@@ -33,17 +33,17 @@ owner:
   eyebrow: Meet your point of contact
   heading: "A Local You Can Trust With Your Keys"
   body: |
-    My family and I moved to the Sunshine Coast five years ago, and we've loved being part of this community. I started Coastal Watchtower because homeowners here deserve someone dependable: a person who responds when you reach out, shows up when they say they will, and follows through.
+    My family and I moved to the Sunshine Coast five years ago, and we love being part of this community. I started Coastal Watchtower because homeowners here deserve someone dependable: a person who responds when you reach out, shows up when they say they will, and follows through.
 
     Think of me as your very reliable neighbour, with more experience, a proper checklist, and documentation to prove I was actually there.
 
-    I'm hands-on and detail-oriented, with years of grounds and maintenance work behind me. I'll treat your property the way I treat my own.
+    I'm hands-on and detail-oriented, with years of grounds and maintenance work behind me. I'll treat your home and property the way I treat my own.
   signoff: "{{owner_name}}"
   role: "Owner, {{business_name}}"
   photo: profile.jpg
   photo_alt: "Portrait of {{owner_name}}, owner of {{business_name}}"
   points:
-    - Years of grounds and maintenance experience
+    - 8 yrs experience working at the City of Burnaby in Parks Department in various departments (maintenance, forestry, horticulture, golf course maintenance)
     - Hands-on skills in pruning, trimming and repairs
     - I answer every message and show up when I say I will
     - Every visit documented with photos and a checklist
