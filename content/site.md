@@ -40,7 +40,7 @@ show_guides: false
 
 # Shown in badges and the footer
 availability_note: Accepting new clients
-license_note: "BC business licence & liability insurance: add details"
+license_note: "Qualified, Bonded and Insured"
 footer_blurb: "Careful, local home watch and property care for homes on the lower Sunshine Coast. One owner-operator, one point of contact."
 footer_status: "Active service: Langdale to Halfmoon Bay"
 ---
