@@ -43,7 +43,7 @@ owner:
   photo: profile.jpg
   photo_alt: "Portrait of {{owner_name}}, owner of {{business_name}}"
   points:
-    - 8 yrs experience working at the City of Burnaby in Parks Department in various departments (maintenance, forestry, horticulture, golf course maintenance)
+    - 8 yrs experience working at the City of Burnaby in Parks Department across various departments (maintenance, forestry, horticulture, golf course)
     - Hands-on skills in pruning, trimming and repairs
     - I answer every message and show up when I say I will
     - Every visit documented with photos and a checklist
