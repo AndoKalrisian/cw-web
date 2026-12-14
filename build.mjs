@@ -532,13 +532,94 @@ function footer() {
 }
 
 /* ---------- page ---------- */
+/* ---------- search & AI discoverability ---------- */
+const origin = site.custom_domain ? `https://${site.custom_domain}` : '';
+const pageTitle = `${site.business_name} | Home Watch, Property Maintenance & Handyman on the Sunshine Coast`;
+const metaDesc = 'Home watch inspections, property maintenance and light handyman services in Langdale, Gibsons, Roberts Creek, Sechelt and Halfmoon Bay. One local owner-operator you can trust with your property.';
+const serviceNames = [...page('home-watch.md').cards, ...page('property-services.md').cards].map((c) => c.title);
+const areas = site.active_areas || [];
+const sameAs = [site.instagram_url, site.facebook_url].filter(Boolean);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.business_name,
+  description: metaDesc,
+  ...(origin && { url: origin + '/', image: `${origin}/assets/logo.svg`, logo: `${origin}/assets/logo.svg` }),
+  email: site.email,
+  founder: { '@type': 'Person', name: site.owner_name },
+  address: { '@type': 'PostalAddress', addressRegion: 'BC', addressCountry: 'CA' },
+  areaServed: areas.map((name) => ({ '@type': 'City', name })),
+  knowsAbout: ['Home watch', 'Property maintenance', 'Handyman services'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: serviceNames.map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+  },
+  ...(sameAs.length && { sameAs }),
+};
+const jsonLdTag = `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`;
+
+const seoTags = [
+  origin && `<link rel="canonical" href="${origin}/">`,
+  '<meta property="og:type" content="website">',
+  `<meta property="og:site_name" content="${esc(site.business_name)}">`,
+  `<meta property="og:title" content="${esc(pageTitle)}">`,
+  `<meta property="og:description" content="${esc(metaDesc)}">`,
+  origin && `<meta property="og:url" content="${origin}/">`,
+  '<meta property="og:locale" content="en_CA">',
+  '<meta name="twitter:card" content="summary">',
+  `<meta name="twitter:title" content="${esc(pageTitle)}">`,
+  `<meta name="twitter:description" content="${esc(metaDesc)}">`,
+].filter(Boolean).join('\n');
+
+const robotsTxt = `# Everyone, including search engines and AI assistants, is welcome to read this site.
+User-agent: *
+Allow: /
+${origin ? `\nSitemap: ${origin}/sitemap.xml\n` : ''}`;
+
+const sitemapXml = origin
+  ? `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${origin}/</loc>
+    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>
+  </url>
+</urlset>
+`
+  : '';
+
+/* llms.txt: a plain summary for AI assistants (https://llmstxt.org) */
+const llmsTxt = `# ${site.business_name}
+
+> ${site.tagline} One owner-operator, ${site.owner_name}, is the single point of contact for every job.
+
+${site.business_name} serves homeowners on the lower Sunshine Coast, BC, Canada: ${areas.join(', ')}.${(site.waitlist_areas || []).length ? ` ${site.waitlist_areas.join(' and ')} are on a waitlist.` : ''}
+
+## Services
+
+- Home watch: scheduled inspections of vacant, seasonal or part-time homes, with a checklist and a photo report after every visit, plus storm and cold-snap checks and concierge help (keys, mail, plants, contractor access).
+- Property maintenance: ${serviceNames.slice(4, 8).join(', ')}.
+- Light handyman work: general repairs, touch-ups and winterization. Jobs are quoted individually.
+
+## Contact and pricing
+
+${origin ? `- Website: ${origin}/\n- Pricing and scope: ${origin}/#pricing\n- Request a quote or callback: ${origin}/#contact\n` : ''}- Email: ${site.email}
+
+## Good to know
+
+- Home watch is for vacant, seasonal or unoccupied homes. It is not an emergency response or alarm monitoring service.
+`;
+
 const html = `<!doctype html>
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(site.business_name)} | Home Watch, Property Maintenance &amp; Handyman on the Sunshine Coast</title>
-<meta name="description" content="Home watch inspections, property maintenance and light handyman services in Langdale, Gibsons, Roberts Creek, Sechelt and Halfmoon Bay. One local owner-operator you can trust with your property.">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(metaDesc)}">
+${seoTags}
+${jsonLdTag}
 <meta name="theme-color" content="#132E3A">
 <link rel="icon" href="assets/logo.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -572,5 +653,8 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(root, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 if (site.custom_domain) fs.writeFileSync(path.join(OUT, 'CNAME'), `${site.custom_domain}\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), robotsTxt);
+if (sitemapXml) fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemapXml);
+fs.writeFileSync(path.join(OUT, 'llms.txt'), llmsTxt);
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 console.log('Built one-page site into docs/index.html');
